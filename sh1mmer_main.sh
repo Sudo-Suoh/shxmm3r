@@ -50,6 +50,8 @@ credits() {
   printf "$yellow"
   echo "duck: being a goat and giving ideas that will be added on v1"
   echo "also duck helped me w root a mount which this is huge for detecting version which will be needed im v1"
+  prinf "$red"
+  echo "crosbreaker: prebuilt sh1mmer shims used for the github actions script skidded from their sh1mmer thing"
   printf "$reset"
 }
 runpayload() {
