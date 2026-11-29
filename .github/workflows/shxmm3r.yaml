@@ -66,7 +66,7 @@ jobs:
       run: |
         set -e
 
-        chmod +x ./wax/wax.sh
+        chmod +x ./builder.sh
         sudo apt install pv
         echo "Downloading file from https://github.com/crosbreaker/sh1mmer/releases/download/legacy/${board}-legacy.zip..."
         wget -q "https://github.com/crosbreaker/sh1mmer/releases/download/legacy/${board}-legacy.zip" -O "./${board}.zip" || exit 1
