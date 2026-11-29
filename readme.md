@@ -69,3 +69,5 @@ duck: being a goat and giving ideas that will be added on v1
 also duck helped me w root a mount which this is huge for detecting version which will be needed im v1
 
 crosbreaker: prebuilt sh1mmer shims used for download.sh
+
+crosbreaker: .yaml github actions file used for building shxmm3r prebuilts with github actions
