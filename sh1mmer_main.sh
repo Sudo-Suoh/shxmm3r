@@ -27,12 +27,68 @@ boldyellow="\e[1;33m"
 boldgreen="\e[1;34m"
 boldpurple="\e[1;35m"
 pink="\x1b[38;5;5m"
+orange='\033[38;5;208m'
 reset="\e[0m"
 
 colorecho() {
 	color="$1"
 	text="$2"
 	echo -e "${1}$2$reset"
+}
+batterycutoff() {
+	colorecho "$red" "cutting off batery"
+    if [[ "$batterycutoff" == 1 ]]; then
+      crossystem battery_cutoff_request=1 >/dev/null 2>&1 || :
+      crossystem battery_cutoff_request=1 >/dev/null 2>&1 || :
+    else
+      read -p "batterycutoff disabled for debugging!"
+    fi
+}
+chromekiller() {
+	clear
+	printf "$red"
+	echo "CHROME KILLER CREDITS"
+	echo "dmd: idea and name"
+	echo "evelyn: coding (or as much coding as flashrom -E is)"
+    read -p "PRESS ENTER WHEN YOU ARE READY TO PROCEED   "
+    clear
+    echo "CHROME KILLER WIPES YOUR DEVICES FIRMWARE AND KILLS YOUR CHROMEBOOK"
+    echo "THIS WILL KILL YOUR CHROMEBOOK"
+    echo "THIS WILL KILL YOUR CHROMEBOOK"	
+    echo "THIS WILL KILL YOUR CHROMEBOOK"	
+    echo "THIS WILL KILL YOUR CHROMEBOOK"	
+    echo "THIS WILL KILL YOUR CHROMEBOOK"	
+    echo "THIS WILL KILL YOUR CHROMEBOOK"	
+    echo "THIS WILL KILL YOUR CHROMEBOOK"	
+    echo "THIS WILL KILL YOUR CHROMEBOOK"	
+    echo "THIS WILL KILL YOUR CHROMEBOOK"	
+    echo "THIS WILL KILL YOUR CHROMEBOOK"
+    read -p "PRESS ENTER IF YOU CONFIRM   "
+    clear
+    printf "$red"
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    read -p "PRESS ENTER TO CONFIRM  "	
+    clear
+    printf "$orange"
+    echo "THIS DOES IRREVERSIBLE DAMAGE TO YOUR CHROMEBOOK. DO NOT RUN THIS FOR A JOKE. WE WILL NOT PROVIDE ANY SUPPORT FOR YOUR CHROMEBOOK BEING BRICKED FROM THIS."
+    read -p "type I AGREE in all caps to continue  " chromekiller
+    if [[ "$chromekiller" != "I AGREE" ]]; then
+      return 0
+    fi
+   read -p "type alr bro we get it in lowercase to continue " chromekiller2
+   if [[ "$chromekiller2" != "type alr bro we get it" ]]; then
+     return 0
+   fi
+   echo "alr"
 }
 credits() {
   printf "$green"
@@ -46,12 +102,22 @@ credits() {
   echo "sudoh is a skid bro :whale: (yes im calling myself a skid)"
   echo "OlyB: making mrchromebox sh1mmer payload"
   echo "if i forgot anyone make a github issue and ill credit you"
-  echo "crossystem: having esex with 13 year old while crossystem was 17"
+  echo "crossystem: having esex with a 13yr at 17yr"
+  echo "dmd: chromekiller payload idea and name"
   printf "$yellow"
   echo "duck: being a goat and giving ideas that will be added on v1"
   echo "also duck helped me w root a mount which this is huge for detecting version which will be needed im v1"
+  prinf "$red"
+  echo "crosbreaker: prebuilt sh1mmer shims used for the github actions script skidded from their sh1mmer thing"
   printf "$reset"
 }
+#skidded from https://raw.githubusercontent.com/ferrochrome-3/nikkis-vt2-utility/refs/heads/main/chromebrick.sh
+format_part_number() {
+    echo -n "$1"
+    echo "$1" | grep -q '[0-9]$' && echo -n p
+    echo "$2"
+}
+
 runpayload() {
 	payload="$1"
     clear
@@ -61,6 +127,21 @@ runpayload() {
 	 read -p "press enter to continue >  "
 	elif [[ "$?" == "1" ]]; then
 	 colorecho "$red" "TASK FAILED"
+	 read -p "press enter to continue >  "
+	else
+	 colorecho "$blue" echo "TASK COMPLETED WITH EXIT CODE $?"
+	 read -p "press enter to continue >  "
+	fi  
+}
+executepayload() {
+	payload="$1"
+    clear
+	$payload
+	if [[ "$?" == "1" ]]; then
+	 colorecho "$cyan" "HAHA you failed XD"
+	 read -p "press enter to continue >  "
+	elif [[ "$?" == "0" ]]; then
+	 colorecho "$red" "TASK COMPLETED"
 	 read -p "press enter to continue >  "
 	else
 	 colorecho "$blue" echo "TASK COMPLETED WITH EXIT CODE $?"
@@ -245,13 +326,187 @@ mrchromebox() {
 shimboot() {
   echo "shimboot utils wont exist until v1 is released"
 }
+resetkernver() {
+	echo "SKIDDED FROM SH1MMER"
+	tpmc=tpmc
+	crossystem=crossystem
+	awk=awk
+	initctl=initctl
+	daemon_was_running=
+	err=0
+	secdata_kernel=0x1008
+	
+	tpm2_target() {
+	  # This is not an ideal way to tell if we are running on a tpm2 target, but
+	  # it will have to do for now.
+	  if [ -f "/etc/init/trunksd.conf" ]; then
+	    return 0
+	  else
+	    return 1
+	  fi
+	}
+	
+	use_v0_secdata_kernel() {
+	  local fwid=$(crossystem ro_fwid)
+	  local major=$(printf "$fwid" | cut -d. -f2)
+	  local minor=$(printf "$fwid" | cut -d. -f3)
+	
+	  # TPM1 firmware never supports the v1 kernel space format.
+	  if ! tpm2_target; then
+	    return 0
+	  fi
+	
+	  # First some validity checks: X -eq X checks that X is a number. cut may
+	  # return the whole string if no delimiter found, so major != minor checks that
+	  # the version was at least somewhat correctly formatted.
+	  if [ $major -eq $major ] && [ $minor -eq $minor ] && [ $major -ne $minor ]; then
+	    # Now what we really care about: is this firmware older than CL:2041695?
+	    if [ $major -lt 12953 ]; then
+	      return 0
+	    else
+	      return 1
+	    fi
+	  else
+	    log "Cannot parse FWID. Assuming local build that supports v1 kernel space."
+	    return 1
+	  fi
+	}
+	
+	log() {
+	  echo "$*"
+	}
+	
+	quit() {
+	  log "ERROR: $*"
+	  restart_daemon_if_needed
+	  log "exiting"
+	
+	  exit 1
+	}
+	
+	log_tryfix() {
+	  log "$*: attempting to fix"
+	}
+	
+	log_error() {
+	  err=$((err + 1))
+	  log "ERROR: $*"
+	}
+	
+	
+	log_warn() {
+	  log "WARNING: $*"
+	}
+	
+	write_space () {
+	  # do not quote "$2", as we mean to expand it here
+	  if ! $tpmc write $1 $2; then
+	    log_error "writing to $1 failed"
+	  else
+	    log "$1 written successfully"
+	  fi
+	}
+	
+	reset_rw_space () {
+	  local index=$1
+	  local bytes="$2"
+	  local size=$(printf "$bytes" | wc -w)
+	  local permissions=0x1
+	
+	  if tpm2_target; then
+	    permissions=0x40050001
+	  fi
+	
+	  if ! $tpmc definespace $index $size $permissions; then
+	    log_error "could not redefine RW space $index"
+	    # try writing it anyway, just in case it works...
+	  fi
+	
+	  write_space $index "$bytes"
+	}
+	
+	restart_daemon_if_needed() {
+	  if [ "$daemon_was_running" = 1 ]; then
+	    log "Restarting ${DAEMON}..."
+	    $initctl start "${DAEMON}" >/dev/null
+	  fi
+	}
+	
+	# ------------
+	# MAIN PROGRAM
+	# ------------
+	
+	if tpm2_target; then
+	  DAEMON="trunksd"
+	else
+	  DAEMON="tcsd"
+	fi
+	
+	# TPM daemon may or may not be running
+	
+	log "Stopping ${DAEMON}..."
+	if $initctl stop "${DAEMON}" >/dev/null 2>/dev/null; then
+	  daemon_was_running=1
+	  log "done"
+	else
+	  daemon_was_running=0
+	  log "(was not running)"
+	fi
+	
+	# Is the state of the PP enable flags correct?
+	
+	if ! tpm2_target; then
+	  if ! ($tpmc getpf | grep -q "physicalPresenceLifetimeLock 1" &&
+	      $tpmc getpf | grep -q "physicalPresenceHWEnable 0" &&
+	      $tpmc getpf | grep -q "physicalPresenceCMDEnable 1"); then
+	    log_tryfix "bad state of physical presence enable flags"
+	    if $tpmc ppfin; then
+	      log "physical presence enable flags are now correctly set"
+	    else
+	      quit "could not set physical presence enable flags"
+	    fi
+	  fi
+	
+	  # Is physical presence turned on?
+	
+	  if $tpmc getvf | grep -q "physicalPresence 0"; then
+	    log_tryfix "physical presence is OFF, expected ON"
+	    # attempt to turn on physical presence
+	    if $tpmc ppon; then
+	      log "physical presence is now on"
+	    else
+	      quit "could not turn physical presence on"
+	    fi
+	  fi
+	else
+	  if ! $tpmc getvf | grep -q 'phEnable 1'; then
+	    quit "Platform Hierarchy is disabled, TPM can't be recovered"
+	  fi
+	fi
+	
+	if use_v0_secdata_kernel; then
+	  reset_rw_space $secdata_kernel "02  4c 57 52 47  1 0 1 0  0 0 0  55"
+	else
+	  reset_rw_space $secdata_kernel "10  28  0c  0  1 0 1 0  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+	fi
+	
+	restart_daemon_if_needed
+	
+	if [ "$err" -eq 0 ]; then
+	  echo "Kernel rollback version has successfully been reset to factory defaults"
+	else
+	  log_error "An error occured..."
+	  echo 1
+	fi
+}
 menu() {
   printf "$purple"
   echo "X19fIF8gIF9fXyAgX19fXyAgX18gX18gIF9fIF9fX19fX18gCi8gX198IHx8IFwgXC8gLyAgXC8gIHwgIFwvICB8X18gLyBfIFwKXF9fIFwgX18gfD4gIDx8IHxcL3wgfCB8XC98IHx8XyBcICAgLwp8X19fL198fF8vXy9cX1xffCAgfF98X3wgIHxffF9fXy9ffF9c"  | base64 -d
   printf "$reset"
   echo ""
   echo ""
-  colorecho "$boldgreen" "< [ RUNNING V0.95 ] >"
+  colorecho "$boldgreen" "< [ RUNNING V0.97 ] >"
+  colorecho "$boldred" "BETA VERSION: REPORT ANY ISSUES YOU SEE TO vpd (sudoh) on CADMIUM LABS"
   echo ""
   colorecho "$blue" "(1) quicksilver"
   colorecho "$blue" "(2) pivot_root"
@@ -264,6 +519,8 @@ menu() {
   colorecho "$blue"  "(9) daub"
   colorecho "$blue"  "(a) Wipe stateful"
   colorecho "$blue" "(b) bash"
+  colorecho "$blue" "(c) chromekiller"
+  colorecho "$blue" "(d) reset kernver"
   colorecho "$blue" "(r) reboot"
   read -p ">  " select
   case "$select" in
@@ -278,8 +535,10 @@ menu() {
   [9])  runpayload daub ;;
   [aA]) runpayload statewipe ;;
   [bB])  runpayload bash ;;
+  [cC])  runpayload chromekiller ;;
+  [dD])  runpayload resetkernver ;;
   [rR])  runpayload reboot2 ;;
-  [tT])  runpayload testpayload ;;
+  [tT])  executepayload chromekiller ;;
   *)  read -p "invalid option  " ;;
   esac
 }
