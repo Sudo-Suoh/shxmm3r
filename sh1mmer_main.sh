@@ -41,26 +41,17 @@ credits() {
   echo "quicksilver by: emerwyi (idk discord bruh)"
   echo "emudhroll by: katie"
   echo "shimboot and pivot root shit by: ading2210 on github (idk discord bruh)"
-  echo "kristine for helping with an error, and her vt-2 util with chrome clobber"
+  echo "kristine for helping with an error"
   echo "sudoh/evelyn: coding ts, kristine helped me with one error"
   echo "sudoh is a skid bro :whale: (yes im calling myself a skid)"
   echo "OlyB: making mrchromebox sh1mmer payload"
   echo "if i forgot anyone make a github issue and ill credit you"
-  echo "crossystem: chrome clobber (goodbye old esex credit)"
+  echo "crossystem: having esex with 13 year old while crossystem was 17"
   printf "$yellow"
   echo "duck: being a goat and giving ideas that will be added on v1"
   echo "also duck helped me w root a mount which this is huge for detecting version which will be needed im v1"
-  prinf "$red"
-  echo "crosbreaker: prebuilt sh1mmer shims used for the github actions script skidded from their sh1mmer thing"
   printf "$reset"
 }
-#skidded from https://raw.githubusercontent.com/ferrochrome-3/nikkis-vt2-utility/refs/heads/main/chromebrick.sh
-format_part_number() {
-    echo -n "$1"
-    echo "$1" | grep -q '[0-9]$' && echo -n p
-    echo "$2"
-}
-
 runpayload() {
 	payload="$1"
     clear
@@ -254,220 +245,13 @@ mrchromebox() {
 shimboot() {
   echo "shimboot utils wont exist until v1 is released"
 }
-chromeclobber() {
-	colorecho "$purple" "credits to kristine for her chromeclobber in her vt-2 utility which the chrome clobber payload was made by crosssystem"
-	colorecho "$purple" "this payload makes the chromebook get stuck on an infinite loop when it has been turned on"
-	colorecho "$purple" "lets say you got a chromebook where it cannot unenroll but you know your school has unenrollable chromebooks"
-	colorecho "$purple" "run this payload, get it bricked and get your new chromebook"
-	colorecho "$purple" "also this brick can be fixed by recovering"
-	colorecho "$boldred" "YOU ACCEPT EVERYTHING FROM NOW ON [Y/N] -->  "
-	read -p "" chromeclobber
-	case "$chromeclobber" in
-	[yY]) : ;;
-	*) echo "ABORT" && return 0 ;;
-	esac
-	#chromeclobber code here https://raw.githubusercontent.com/ferrochrome-3/nikkis-vt2-utility/refs/heads/main/chromebrick.sh
-	stateful=/mnt/stateful_partition
-	
-	disk="$(get_largest_cros_blockdev)"
-	state_dev="$(format_part_number "$disk" 1)"
-	
-	umount ${state_dev} || true
-	sgdisk --change-name=1:"OEM" --change-name=8:"STATE" "$disk"
-	mount ${state_dev} ${stateful}
-	echo "fast keepimg" > ${stateful}/factory_install_reset
-	sync
-	umount ${state_dev}
-	crossystem disable_dev_request=1 2>/dev/null
-	crossystem disable_dev_request=1
-    echo "chromeclobber finished!"
-	read -p "Would you like to reboot? [Y/n]  " cloboot
-	case "$cloboot" in
-	[yY]) reboot ;;
-	[nN]) echo "ok" && return 0 ;;
-	esac
-}
-resetkernver() {
-	echo "SKIDDED FROM SH1MMER"
-	tpmc=tpmc
-	crossystem=crossystem
-	awk=awk
-	initctl=initctl
-	daemon_was_running=
-	err=0
-	secdata_kernel=0x1008
-	
-	tpm2_target() {
-	  # This is not an ideal way to tell if we are running on a tpm2 target, but
-	  # it will have to do for now.
-	  if [ -f "/etc/init/trunksd.conf" ]; then
-	    return 0
-	  else
-	    return 1
-	  fi
-	}
-	
-	use_v0_secdata_kernel() {
-	  local fwid=$(crossystem ro_fwid)
-	  local major=$(printf "$fwid" | cut -d. -f2)
-	  local minor=$(printf "$fwid" | cut -d. -f3)
-	
-	  # TPM1 firmware never supports the v1 kernel space format.
-	  if ! tpm2_target; then
-	    return 0
-	  fi
-	
-	  # First some validity checks: X -eq X checks that X is a number. cut may
-	  # return the whole string if no delimiter found, so major != minor checks that
-	  # the version was at least somewhat correctly formatted.
-	  if [ $major -eq $major ] && [ $minor -eq $minor ] && [ $major -ne $minor ]; then
-	    # Now what we really care about: is this firmware older than CL:2041695?
-	    if [ $major -lt 12953 ]; then
-	      return 0
-	    else
-	      return 1
-	    fi
-	  else
-	    log "Cannot parse FWID. Assuming local build that supports v1 kernel space."
-	    return 1
-	  fi
-	}
-	
-	log() {
-	  echo "$*"
-	}
-	
-	quit() {
-	  log "ERROR: $*"
-	  restart_daemon_if_needed
-	  log "exiting"
-	
-	  exit 1
-	}
-	
-	log_tryfix() {
-	  log "$*: attempting to fix"
-	}
-	
-	log_error() {
-	  err=$((err + 1))
-	  log "ERROR: $*"
-	}
-	
-	
-	log_warn() {
-	  log "WARNING: $*"
-	}
-	
-	write_space () {
-	  # do not quote "$2", as we mean to expand it here
-	  if ! $tpmc write $1 $2; then
-	    log_error "writing to $1 failed"
-	  else
-	    log "$1 written successfully"
-	  fi
-	}
-	
-	reset_rw_space () {
-	  local index=$1
-	  local bytes="$2"
-	  local size=$(printf "$bytes" | wc -w)
-	  local permissions=0x1
-	
-	  if tpm2_target; then
-	    permissions=0x40050001
-	  fi
-	
-	  if ! $tpmc definespace $index $size $permissions; then
-	    log_error "could not redefine RW space $index"
-	    # try writing it anyway, just in case it works...
-	  fi
-	
-	  write_space $index "$bytes"
-	}
-	
-	restart_daemon_if_needed() {
-	  if [ "$daemon_was_running" = 1 ]; then
-	    log "Restarting ${DAEMON}..."
-	    $initctl start "${DAEMON}" >/dev/null
-	  fi
-	}
-	
-	# ------------
-	# MAIN PROGRAM
-	# ------------
-	
-	if tpm2_target; then
-	  DAEMON="trunksd"
-	else
-	  DAEMON="tcsd"
-	fi
-	
-	# TPM daemon may or may not be running
-	
-	log "Stopping ${DAEMON}..."
-	if $initctl stop "${DAEMON}" >/dev/null 2>/dev/null; then
-	  daemon_was_running=1
-	  log "done"
-	else
-	  daemon_was_running=0
-	  log "(was not running)"
-	fi
-	
-	# Is the state of the PP enable flags correct?
-	
-	if ! tpm2_target; then
-	  if ! ($tpmc getpf | grep -q "physicalPresenceLifetimeLock 1" &&
-	      $tpmc getpf | grep -q "physicalPresenceHWEnable 0" &&
-	      $tpmc getpf | grep -q "physicalPresenceCMDEnable 1"); then
-	    log_tryfix "bad state of physical presence enable flags"
-	    if $tpmc ppfin; then
-	      log "physical presence enable flags are now correctly set"
-	    else
-	      quit "could not set physical presence enable flags"
-	    fi
-	  fi
-	
-	  # Is physical presence turned on?
-	
-	  if $tpmc getvf | grep -q "physicalPresence 0"; then
-	    log_tryfix "physical presence is OFF, expected ON"
-	    # attempt to turn on physical presence
-	    if $tpmc ppon; then
-	      log "physical presence is now on"
-	    else
-	      quit "could not turn physical presence on"
-	    fi
-	  fi
-	else
-	  if ! $tpmc getvf | grep -q 'phEnable 1'; then
-	    quit "Platform Hierarchy is disabled, TPM can't be recovered"
-	  fi
-	fi
-	
-	if use_v0_secdata_kernel; then
-	  reset_rw_space $secdata_kernel "02  4c 57 52 47  1 0 1 0  0 0 0  55"
-	else
-	  reset_rw_space $secdata_kernel "10  28  0c  0  1 0 1 0  0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
-	fi
-	
-	restart_daemon_if_needed
-	
-	if [ "$err" -eq 0 ]; then
-	  echo "Kernel rollback version has successfully been reset to factory defaults"
-	else
-	  log_error "An error occured..."
-	  echo 1
-	fi
-}
 menu() {
   printf "$purple"
   echo "X19fIF8gIF9fXyAgX19fXyAgX18gX18gIF9fIF9fX19fX18gCi8gX198IHx8IFwgXC8gLyAgXC8gIHwgIFwvICB8X18gLyBfIFwKXF9fIFwgX18gfD4gIDx8IHxcL3wgfCB8XC98IHx8XyBcICAgLwp8X19fL198fF8vXy9cX1xffCAgfF98X3wgIHxffF9fXy9ffF9c"  | base64 -d
   printf "$reset"
   echo ""
   echo ""
-  colorecho "$boldgreen" "< [ RUNNING V0.97 ] >"
-  colorecho "$boldred" "BETA VERSION: REPORT ANY ISSUES YOU SEE TO vpd (sudoh) on CADMIUM LABS"
+  colorecho "$boldgreen" "< [ RUNNING V0.95 ] >"
   echo ""
   colorecho "$blue" "(1) quicksilver"
   colorecho "$blue" "(2) pivot_root"
@@ -480,7 +264,6 @@ menu() {
   colorecho "$blue"  "(9) daub"
   colorecho "$blue"  "(a) Wipe stateful"
   colorecho "$blue" "(b) bash"
-  colorecho "$blue" "(c) chromeclobber"
   colorecho "$blue" "(r) reboot"
   read -p ">  " select
   case "$select" in
@@ -495,7 +278,6 @@ menu() {
   [9])  runpayload daub ;;
   [aA]) runpayload statewipe ;;
   [bB])  runpayload bash ;;
-  [cC])  runpayload chromeclobber ;;
   [rR])  runpayload reboot2 ;;
   [tT])  runpayload testpayload ;;
   *)  read -p "invalid option  " ;;
