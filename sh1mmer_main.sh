@@ -1,4 +1,4 @@
-#!/bin/bash
+ #!/bin/bash
 #ts was NOT made in 30 minutes
 # the first version was not v0.95
 # v0.95 IS OUT :D
@@ -215,6 +215,19 @@ touchdevmode() {
 	umount "${p}1"
 	echo "finished"
 }
+badsilver() {
+	colorecho "$purple" "badsilver: unenrollment for kv6 up to r142"
+	read -p "continue? [Y/n]  " badsilver
+	case "$badsilver" in
+	[yY]) : ;;
+	*) sleep 0 ;;
+	esac
+	vpd -i RW_VPD -s re_enrollment_key="$(hexdump -e '1/1 "%02x"' -v -n 32 /dev/urandom)" 2>/dev/null # why tf is this quicksilver im sure they wont notice
+	read -p "reboot? [Y/n]  " reboot
+	case "$reboot" in
+	[yY]) reboot ;;
+	*) ;;
+	esac
 daub() {
     crosdev=$(get_largest_blockdev)
     if [[ "$crosdev" == "" ]]; then
