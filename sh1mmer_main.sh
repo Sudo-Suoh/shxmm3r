@@ -264,7 +264,7 @@ chromekiller() {
   echo "THIS WILL KILL YOUR CHROMEBOOK MAKING IT PERMANENTLY UNUSABLE"
   read -p "type PROCEED in all caps to continue"  proceed
   if [[ "$proceed" != "PROCEED" ]]; then
-    echo "Cancelled"
+    echo "cancelled, good choice"
     return 0
   else
     flashrom -E
