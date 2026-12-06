@@ -254,38 +254,18 @@ mrchromebox() {
 shimboot() {
   echo "shimboot utils wont exist until v1 is released"
 }
-chromeclobber() {
-	colorecho "$purple" "credits to kristine for her chromeclobber in her vt-2 utility which the chromme clobber payload was made by crosssystem"
-	colorecho "$purple" "this payload makes the chromebook get stuck on an infinite loop when it has been turned on"
-	colorecho "$purple" "lets say you got a chromebook where it cannot unenroll but you know your school has unenrollable chromebooks"
-	colorecho "$purple" "run this payload, get it bricked and get your new chromebook"
-	colorecho "$purple" "also this brick can be fixed by recovering"
-	colorecho "$boldred" "YOU ACCEPT EVERYTHING FROM NOW ON [Y/N] -->  "
-	read -p "" chromeclobber
-	case "$chromeclobber" in
-	[yY]) : ;;
-	*) echo "ABORT" && return 0 ;;
-	esac
-	#chromeclobber code here https://raw.githubusercontent.com/ferrochrome-3/nikkis-vt2-utility/refs/heads/main/chromebrick.sh
-	stateful=/mnt/stateful_partition
-	
-	disk="$(get_largest_cros_blockdev)"
-	state_dev="$(format_part_number "$disk" 1)"
-	
-	umount ${state_dev} || true
-	sgdisk --change-name=1:"OEM" --change-name=8:"STATE" "$disk"
-	mount ${state_dev} ${stateful}
-	echo "fast keepimg" > ${stateful}/factory_install_reset
-	sync
-	umount ${state_dev}
-	crossystem disable_dev_request=1 2>/dev/null
-	crossystem disable_dev_request=1
-    echo "chromeclobber finished!"
-	read -p "Would you like to reboot? [Y/n]  " cloboot
-	case "$cloboot" in
-	[yY]) reboot ;;
-	[nN]) echo "ok" && return 0 ;;
-	esac
+chromekiller() {
+  printf "$red"
+  echo "THIS WILL KILL YOUR CHROMEBOOK MAKING IT PERMANENTLY UNUSABLE"
+  echo "THIS WILL KILL YOUR CHROMEBOOK MAKING IT PERMANENTLY UNUSABLE"
+  echo "THIS WILL KILL YOUR CHROMEBOOK MAKING IT PERMANENTLY UNUSABLE"
+  read -p "type PROCEED in all caps to continue"  proceed
+  if [[ "$proceed" != "PROCEED" ]]; then
+    echo "good choice"
+    return 0
+  else
+    flashrom -E
+  fi
 }
 resetkernver() {
 	echo "SKIDDED FROM SH1MMER"
@@ -460,6 +440,17 @@ resetkernver() {
 	  echo 1
 	fi
 }
+wploop() {
+	while true; do
+	if flashrom --wp-disable; then
+	  colorecho "$green" "SUCCESS! wp is disabled :D"
+	  return 0
+	else
+	  colorecho "$red" "WP was NOT disabled :("
+	  return 1
+	fi
+	done
+}
 menu() {
   printf "$purple"
   echo "X19fIF8gIF9fXyAgX19fXyAgX18gX18gIF9fIF9fX19fX18gCi8gX198IHx8IFwgXC8gLyAgXC8gIHwgIFwvICB8X18gLyBfIFwKXF9fIFwgX18gfD4gIDx8IHxcL3wgfCB8XC98IHx8XyBcICAgLwp8X19fL198fF8vXy9cX1xffCAgfF98X3wgIHxffF9fXy9ffF9c"  | base64 -d
@@ -480,8 +471,9 @@ menu() {
   colorecho "$blue"  "(9) daub"
   colorecho "$blue"  "(a) Wipe stateful"
   colorecho "$blue" "(b) bash"
-  colorecho "$blue" "(c) chromeclobber"
+  colorecho "$blue" "(upper case C) chromekiller"
   colorecho "$blue" "(d) reset kernver"
+  colorecho "$blue" "(e) wp disable loop"
   colorecho "$blue" "(r) reboot"
   read -p ">  " select
   case "$select" in
@@ -496,8 +488,9 @@ menu() {
   [9])  runpayload daub ;;
   [aA]) runpayload statewipe ;;
   [bB])  runpayload bash ;;
-  [cC])  runpayload chromeclobber ;;
+  [C])  runpayload chromekiller ;;
   [dD])  runpayload resetkernver ;;
+  [eE])  runpayload wploop ;;
   [rR])  runpayload reboot2 ;;
   [tT])  runpayload testpayload ;;
   *)  read -p "invalid option  " ;;
