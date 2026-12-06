@@ -52,6 +52,9 @@ credits() {
   echo "also duck helped me w root a mount which this is huge for detecting version which will be needed im v1"
   prinf "$red"
   echo "crosbreaker: prebuilt sh1mmer shims used for the github actions script skidded from their sh1mmer thing"
+  echo "dmd: chromekiller idea, and name"
+  echo "imnotcrafty: testing"
+  echo "john re-enroller: feedback and idea to add wp loop"
   printf "$reset"
 }
 #skidded from https://raw.githubusercontent.com/ferrochrome-3/nikkis-vt2-utility/refs/heads/main/chromebrick.sh
