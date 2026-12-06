@@ -535,7 +535,7 @@ menu() {
   colorecho "$blue" "(c) chromekiller"
   colorecho "$blue" "(d) reset kernver"
   colorecho "$blue" "(r) reboot"
-  colorecho "$blue" "(s) badsilver"
+  colorecho "$blue" "(p) protowrite"
   read -p ">  " select
   case "$select" in
   [1])  runpayload quicksilver ;;
@@ -552,7 +552,7 @@ menu() {
   [cC])  runpayload chromekiller ;;
   [dD])  runpayload resetkernver ;;
   [rR])  runpayload reboot2 ;;
-  [sS]) runpayload badsilver ;;
+  [pP]) runpayload protowrite ;; # haha pp lol
   [tT])  executepayload chromekiller ;;
   *)  read -p "invalid option  " ;;
   esac
