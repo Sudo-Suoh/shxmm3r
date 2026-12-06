@@ -1,4 +1,4 @@
-#!/bin/bash
+ #!/bin/bash
 #ts was NOT made in 30 minutes
 # the first version was not v0.95
 # v0.95 IS OUT :D
@@ -215,6 +215,19 @@ touchdevmode() {
 	umount "${p}1"
 	echo "finished"
 }
+protowrite() {
+	colorecho "$purple" "protowrite: unenrollment for kv7 up to r145 (NISSA ONLY!!!)"
+	read -p "continue? [Y/n]  " protowrite
+	case "$protowrite" in
+	[yY]) : ;;
+	*) sleep 0 ;;
+	esac
+	printf '\x0a\x7f\x0a\x23unencrypted/../../../run/vpd/ro.txt\x10\x54\x1a\x56\x12\x54re_enrollment_key="'"$(hexdump -e '1/1 "%02x"' -v -n 32 /dev/urandom)"'"' | base64 -w0 # ggs sudoh
+	read -p "reboot? [Y/n]  " reboot
+	case "$reboot" in
+	[yY]) reboot ;;
+	*) ;;
+	esac
 daub() {
     crosdev=$(get_largest_blockdev)
     if [[ "$crosdev" == "" ]]; then
@@ -522,6 +535,7 @@ menu() {
   colorecho "$blue" "(c) chromekiller"
   colorecho "$blue" "(d) reset kernver"
   colorecho "$blue" "(r) reboot"
+  colorecho "$blue" "(p) protowrite"
   read -p ">  " select
   case "$select" in
   [1])  runpayload quicksilver ;;
@@ -538,6 +552,7 @@ menu() {
   [cC])  runpayload chromekiller ;;
   [dD])  runpayload resetkernver ;;
   [rR])  runpayload reboot2 ;;
+  [pP]) runpayload protowrite ;; # haha pp lol
   [tT])  executepayload chromekiller ;;
   *)  read -p "invalid option  " ;;
   esac
