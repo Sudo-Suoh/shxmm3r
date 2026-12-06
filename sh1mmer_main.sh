@@ -216,7 +216,7 @@ touchdevmode() {
 	echo "finished"
 }
 protowrite() {
-	colorecho "$purple" "protowrite: unenrollment for kv6 up to r142"
+	colorecho "$purple" "protowrite: unenrollment for kv7 up to r145 (NISSA ONLY!!!)"
 	read -p "continue? [Y/n]  " protowrite
 	case "$protowrite" in
 	[yY]) : ;;
