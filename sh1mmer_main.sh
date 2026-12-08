@@ -520,7 +520,6 @@ menu() {
   echo ""
   echo ""
   colorecho "$boldgreen" "< [ RUNNING V0.97 ] >"
-  colorecho "$boldred" "BETA VERSION: REPORT ANY ISSUES YOU SEE TO vpd (sudoh) on CADMIUM LABS"
   echo ""
   colorecho "$blue" "(1) quicksilver"
   colorecho "$blue" "(2) pivot_root"
