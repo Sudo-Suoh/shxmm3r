@@ -104,6 +104,7 @@ credits() {
   echo "if i forgot anyone make a github issue and ill credit you"
   echo "crossystem: having esex with a 13yr at 17yr"
   echo "dmd: chromekiller payload idea and name"
+  echo "erin minecraft, whypasswords: shxmm3r development"
   printf "$yellow"
   echo "duck: being a goat and giving ideas that will be added on v1"
   echo "also duck helped me w root a mount which this is huge for detecting version which will be needed im v1"
