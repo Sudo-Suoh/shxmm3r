@@ -1,5 +1,4 @@
 #!/bin/bash
-
 if ! ls /mnt 2>&1 >/dev/null; then
    mkdir /mnt
    mkdir /mnt/roota
@@ -9,8 +8,6 @@ if ! ls /mnt 2>&1 >/dev/null; then
 fi
 #the above checks if /mnt exists and creates it
 #this will be useful for things like mounting stateful and mounting partitions
-
-
 # COLORS
 red="\e[0;31m"
 green="\e[0;32m"
@@ -32,13 +29,6 @@ colorecho() {
 	color="$1"
 	text="$2"
 	echo -e "${1}$2$reset"
-}
-
-
-
-fail() {
-    echo -e "${boldred}Error: $1${reset}" >&2
-    exit 1
 }
 
 echo -e "Starting sh3mmxer..."
