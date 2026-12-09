@@ -46,7 +46,7 @@ echo -e "                 ▄▄▄▀▀▀█
  ▄▄▄▄▄  ▐░▓█▓█  █ ░ ▒   █▓▒▓█░ █░ ░▓   ▓░ ░█  ▓░ ░█ █░ ░▓   ▓░ ░█  ▓░ ░█  ▓░ ░▌▐░ ░▓   █░ ░▓      
 ▐▓▒░░▒▄ ▄▒░ █▀  █░▒░▓   █▒░░▒▒ ██ ░░   ░░ ██  ░░ ██ ██ ░░   ░░ ██  ░░ ██ ▄▒░ ■  ■ ░▒▄  ██ ░░      
   ▀▀▀▀▄▄▄▄▀     █▀▀▀    █░▄▄▄▓ ▄▄▀▄▄   ▄▄▀▄▄  ▄▄▀▄▄ ▄▄▀▄▄   ▄▄▀▄▄  ▄▄▀▄▄ ▄▄▄▀    ▀▄▄▄▄ ▄▄▀▄▄      
-               ▀▀     ■▀▀▀                                                                        ${reset}\n"
+               ▀▀     ■▀▀▀                                                                     "
 echo -e "  ${boldpurple}[1]${reset} quicksilver"
 echo -e "  ${boldpurple}[2]${reset} pivot_root"
 echo -e "  ${boldpurple}[3]${reset} UNRELEASED: shimboot alpine utils"
