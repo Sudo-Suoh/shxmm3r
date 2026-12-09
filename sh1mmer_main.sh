@@ -36,8 +36,8 @@ sleep 0.5
 clear
 
 echo -e "${cyan}${bold}"
-
-echo"
+printf '\033[31m'
+cat << 'EOF'
   ██████  ██░ ██  ███▄ ▄███▓ ███▄ ▄███▓▒██   ██▒ ██▀███  
 ▒██    ▒ ▓██░ ██▒▓██▒▀█▀ ██▒▓██▒▀█▀ ██▒▒▒ █ █ ▒░▓██ ▒ ██▒
 ░ ▓██▄   ▒██▀▀██░▓██    ▓██░▓██    ▓██░░░  █   ░▓██ ░▄█ ▒
@@ -46,10 +46,11 @@ echo"
 ▒ ▒▓▒ ▒ ░ ▒ ░░▒░▒░ ▒░   ░  ░░ ▒░   ░  ░▒▒ ░ ░▓ ░░ ▒▓ ░▒▓░
 ░ ░▒  ░ ░ ▒ ░▒░ ░░  ░      ░░  ░      ░░░   ░▒ ░  ░▒ ░ ▒░
 ░  ░  ░   ░  ░░ ░░      ░   ░      ░    ░    ░    ░░   ░ 
-      ░   ░  ░  ░       ░          ░    ░    ░     ░     " 
-                                                                                    
-                                                                                    
-                                                        
+      ░   ░  ░  ░       ░          ░    ░    ░     ░
+EOF
+printf '\033[0m'
+
+echo ""
 echo -e "  ${boldpurple}[1]${reset} quicksilver"
 echo -e "  ${boldpurple}[2]${reset} pivot_root"
 echo -e "  ${boldpurple}[3]${reset} UNRELEASED: shimboot alpine utils"
