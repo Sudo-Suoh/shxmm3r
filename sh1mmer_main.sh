@@ -1,10 +1,7 @@
 #!/bin/bash
-
 set -eE
 trap handle_error ERR
-
 payloads_dir="/root/noarch/payloads"
-
 red="\e[0;31m"; green="\e[0;32m"; yellow="\e[0;33m"; blue="\e[0;34m"; purple="\e[0;35m"; cyan="\e[1;36m"
 bold="\e[1m"; boldred="\e[1;31m"; boldgreen="\e[1;32m"; boldyellow="\e[1;33m"; boldblue="\e[1;34m"; boldpurple="\e[1;35m"
 reset="\e[0m"
@@ -33,7 +30,6 @@ show_menu() {
 ░ ░▒  ░ ░  ▒ ░▒░ ░ ░░   ░▒ ░ ░  ░      ░ ░  ░      ░ ░ ░▒  ░ ░    ░▒ ░ ▒░
 ░  ░  ░    ░  ░░ ░  ░    ░   ░      ░    ░      ░    ░  ░  ░      ░░   ░ 
       ░    ░  ░  ░  ░    ░          ░           ░          ░       ░     
-
 EOF
     printf '\033[0m'
     echo -e "${bold}[1]${reset} quicksilver"
@@ -53,11 +49,9 @@ EOF
     echo -e "${bold}[p]${reset} protowrite"
     echo -e "${bold}[q]${reset} Quit\n"
 }
-
 while true; do
     show_menu
     read -rp "Select an option: " choice
-
     case "$choice" in
         1) run_payload "quicksilver.sh" ;;
         2) run_payload "pivot_root.sh" ;;
