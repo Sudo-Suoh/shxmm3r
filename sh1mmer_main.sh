@@ -203,6 +203,35 @@ usbandaltfw() {
 	crossystem dev_boot_legacy=1
 	crossystem dev_boot_altfw=1
 }
+serialnumber() {
+    local backup="/mnt/stateful_partition/original_serial.txt"
+    local current
+
+    current=$(vpd -g serial_number 2>/dev/null)
+    
+	if [[ -z "$current" ]]; then
+        colorecho "$red" "could not read current serial number!!!!"
+        return 1
+    fi
+
+    read -r -p "Enter serial number you want to switch to: " sernum
+
+    if [[ -z "$sernum" ]]; then
+        colorecho "$red" "serial number cannot be empty!"
+        return 1
+    fi
+
+    if [[ ! -f "$backup" ]]; then
+        echo "$current" > "$backup"
+        colorecho "$green" "original serial number backed up :D"
+    else
+        colorecho "$yellow" "serial backup already exists, continuing"
+    fi
+
+    echo "original serial: $(cat "$backup")"
+
+    vpd -s "serial_number=$sernum"
+}
 setgbb() {
 	colorecho "$purple" "make sure you run disable wp payload first if wp isnt disabled :D"
 	colorecho "$purple" "reccomended gbb flags a0b1"
@@ -474,6 +503,7 @@ menu() {
   colorecho "$blue"  "(9) daub"
   colorecho "$blue"  "(a) Wipe stateful"
   colorecho "$blue" "(b) bash"
+  colorecho "$blue" "(s) change serial number"
   colorecho "$blue" "(upper case C) chromekiller"
   colorecho "$blue" "(d) reset kernver"
   colorecho "$blue" "(e) wp disable loop"
@@ -496,6 +526,7 @@ menu() {
   [eE])  runpayload wploop ;;
   [rR])  runpayload reboot2 ;;
   [tT])  runpayload testpayload ;;
+  [sS])  runpayload serialnumber ;;
   *)  read -p "invalid option  " ;;
   esac
 }
