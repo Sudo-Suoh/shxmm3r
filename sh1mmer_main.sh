@@ -1,4 +1,4 @@
- #!/bin/bash
+#!/bin/bash
 #ts was NOT made in 30 minutes
 # the first version was not v0.95
 # v0.95 IS OUT :D
@@ -75,7 +75,7 @@ chromekiller() {
     echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
     echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
     echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
-    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"	
+    echo "YOU WILL NOT BE ABLE TO USE YOUR CHROMEBOOK"
     read -p "PRESS ENTER TO CONFIRM  "	
     clear
     printf "$orange"
@@ -228,7 +228,8 @@ protowrite() {
 	#writing a script to a file idea by init_sh1mmer.sh
 	echo "writing and injecting sh1mmer protowrite payload"
 	touch protowrite.sh
-	echo << 'EOF' #!/bin/bash
+	cat << 'EOF' > protowrite.sh
+#!/bin/bash
 
 stateful_mount=$(mktemp -d)
 metadata=$(mktemp -d)
@@ -690,3 +691,4 @@ do
 menu
 clear
 done
+```[cite: 2]
