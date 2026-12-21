@@ -6,7 +6,7 @@ fail() {
 	echo "FAIL with error $1"
 }
 usage() {
-	echo "sudo bash builder.sh /path/to/sh1mmer/shim"
+	echo "sudo bash build.sh /path/to/sh1mmer/shim"
 }
 
 credits() {

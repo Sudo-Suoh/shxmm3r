@@ -21,7 +21,7 @@ jobs:
           sudo apt install pv -y
           wget -q "https://github.com/crosbreaker/sh1mmer/releases/download/legacy/${{ matrix.board }}-legacy.zip"
           unzip ${{ matrix.board }}-legacy.zip
-          sudo bash builder.sh ${{ matrix.board }}.bin
+          sudo bash build.sh ${{ matrix.board }}.bin
 
       - name: upload
         uses: softprops/action-gh-release@v2

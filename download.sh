@@ -1,6 +1,9 @@
 #!/bin/bash
 read -p "enter board you wanna download a sh1mmer shim for >  " board
-wget -q --show-progress https://github.com/crosbreaker/sh1mmer/releases/download/legacy/${board}-legacy.zip
+if ! wget -q --show-progress https://github.com/crosbreaker/sh1mmer/releases/download/legacy/${board}-legacy.zip; then
+  echo "invalid download, check if you typed the board name correctly (or ur internet lol)"
+  exit 1
+fi
 #catzipfile=$(cat "${board}-legacy.zip") got a error for ts
 # if [[ "$catzipfile" == ""]]; then
 #  echo "invalid zip file check if you typed the board name correctly"
