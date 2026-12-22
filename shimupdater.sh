@@ -10,11 +10,13 @@ echo "useful for me (sudoh) to develop so I can swap out patches"
 echo "and useful for YOU for when you update from v0.95 to v1.00 or potentially other releases :D"
 read -p "enter drive in this format [/dev/sdX]  " drive
 pwd2=$(pwd)
-if [[ "$drive" == *"mmcblk" ]]; then
+# ends in a number (mmcblk0, nvme0n1) -> needs the p before the partition #
+if [[ "$drive" == *[0-9] ]]; then
   p="${drive}p"
 else
   p="$drive"
 fi
+sudo mkdir -p shimrootfsmnt
 sudo mount ${p}1 shimrootfsmnt
 rm -rf shimrootfsmnt/root/noarch/usr/sbin/sh1mmer_main.sh
 sudo cp "${pwd2}/sh1mmer_main.sh" "shimrootfsmnt/root/noarch/usr/sbin/sh1mmer_main.sh"

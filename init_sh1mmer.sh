@@ -134,23 +134,38 @@ mount -o ro "$ROOTFS_DEV" "$ROOTFS_MNT" || fail "Failed to mount rootfs $ROOTFS_
 printf "\033[?25l\033[2J\033[H"
 
 printf "${COLOR_MAGENTA_B}"
-echo "X19fIF8gIF9fXyAgX19fXyAgX18gX18gIF9fIF9fX19fX18gCi8gX198IHx8IFwgXC8gLyAgXC8gIHwgIFwvICB8X18gLyBfIFwKXF9fIFwgX18gfD4gIDx8IHxcL3wgfCB8XC98IHx8XyBcICAgLwp8X19fL198fF8vXy9cX1xffCAgfF98X3wgIHxffF9fXy9ffF9c" | base64 -d
+cat <<'SHXMMER_LOGO'
+___ _  ___  ____  __ __  __ _______ 
+/ __| || \ \/ /  \/  |  \/  |__ / _ \
+\__ \ __ |>  <| |\/| | |\/| ||_ \   /
+|___/_||_/_/\_\_|  |_|_|  |_|___/_|_\
+SHXMMER_LOGO
 printf "${COLOR_RESET}"
 echo ""
 echo ""
+printf "${COLOR_MAGENTA_B}"
 echo "Shxmm3r is loading..."
+printf "${COLOR_RESET}"
 echo "Bootloader date: ${SCRIPT_DATE}"
 echo "https://github.com/MercuryWorkshop/sh1mmer"
 echo "https://github.com/Sudo-Suoh/shxmm3r"
 echo ""
 
-echo "Pro tip: you can hold:"
-echo "[x] at startup to enable xtrace"
-echo "[s] at startup to open an early shell"
-echo "[d] now to open a later shell"
-echo "[n] now to skip shxmm3r patch (boot \"raw\" shim)"
+printf "${COLOR_MAGENTA_B}"
+echo '+------------------------- pro tip --------------------------+'
+echo '|                                                            |'
+echo '|      hold these keys while shxmm3r boots:                  |'
+echo '|                                                            |'
+echo '|    [x] at startup    ->  enable xtrace                     |'
+echo '|    [s] at startup    ->  open an early shell               |'
+echo '|    [d] now           ->  open a later shell                |'
+echo '|    [n] now           ->  skip shxmm3r patch ("raw" shim)   |'
+echo '|                                                            |'
+echo '+------------------------------------------------------------+'
+printf "${COLOR_RESET}"
 echo ""
 
+printf "${COLOR_GREEN_B}>> ${COLOR_RESET}"
 echo "Copying rootfs..."
 pv_dircopy "$ROOTFS_MNT" "$NEWROOT_MNT"
 umount "$ROOTFS_MNT"
@@ -159,10 +174,12 @@ echo ""
 SKIP_SH1MMER_PATCH=0
 if [ "$(poll_key)" = "n" ]; then
 	SKIP_SH1MMER_PATCH=1
+	printf "${COLOR_YELLOW_B}!! ${COLOR_RESET}"
 	echo "SKIPPING SHXMM3R PATCH"
 	echo ""
 fi
 
+printf "${COLOR_GREEN_B}>> ${COLOR_RESET}"
 echo "Patching new root..."
 printf "${COLOR_BLACK_B}"
 /bin/patch_new_root.sh "$NEWROOT_MNT" "$STATEFUL_DEV"
@@ -171,6 +188,7 @@ printf "${COLOR_RESET}"
 echo ""
 
 if [ "$SKIP_SH1MMER_PATCH" -eq 0 ]; then
+	printf "${COLOR_GREEN_B}>> ${COLOR_RESET}"
 	echo "Copying Sh1mmer files..."
 	pv_dircopy "$STATEFUL_MNT/root/noarch" "$NEWROOT_MNT" || :
 	pv_dircopy "$STATEFUL_MNT/root/$ARCHITECTURE" "$NEWROOT_MNT" || :

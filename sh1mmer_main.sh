@@ -4,6 +4,19 @@
 # v0.95 IS OUT :D
 # v1 will be more polished
 # also lots of skidding
+
+# v0.97 ui + fix pass (sudoh if you're reading this from the future: ts is what changed)
+#  - menu glow up: groups, padding, dim descriptions, banner heredoc, new prompt
+#  - fixed: runpayload exit code check (ts checked a clobbered $?), stray echo arg,
+#    quicksilver confirm now actually aborts (it ran the vpd write no matter what),
+#    prinf typo in credits, boldgreen color var was overwritten by bold blue lol
+#  - partition paths use format_part_number() everywhere now (old if/else made
+#    sdap3/nvme0n1p wrong on some devices + nvme ended up as nvme0n13)
+#  - wploop actually loops now (was: give up on first fail), xpivot_root mkdirs
+#    /newroot BEFORE mounting it, TTY1 defaults to /dev/tty1
+#  - chromekiller warning is a proper red box. resetkernver returns 1 on error
+#    instead of echoing "1" and pretending ts went fine
+
 if ! ls /mnt 2>&1 >/dev/null; then
    mkdir /mnt
    mkdir /mnt/roota
@@ -22,11 +35,12 @@ blue="\e[0;34m"
 purple="\e[0;35m"
 cyan="\e[1;36m"
 boldred="\e[1;31m"
-boldgreen="\e[1;32m"
+boldgreen="\e[1;32m"    #(fixed) ts got stolen by bold blue below before
 boldyellow="\e[1;33m"
-boldgreen="\e[1;34m"
+boldblue="\e[1;34m"     #(new) actual bold blue. the old one was a boldgreen impersonator
 boldpurple="\e[1;35m"
 pink="\x1b[38;5;5m"
+dim="\e[2m"
 reset="\e[0m"
 
 colorecho() {
@@ -50,7 +64,7 @@ credits() {
   printf "$yellow"
   echo "duck: being a goat and giving ideas that will be added on v1"
   echo "also duck helped me w root a mount which this is huge for detecting version which will be needed im v1"
-  prinf "$red"
+  printf "$red" #(fixed) ts said prinf before so everything under here was uncolored lmao
   echo "crosbreaker: prebuilt sh1mmer shims used for the github actions script skidded from their sh1mmer thing"
   echo "dmd: chromekiller idea, and name"
   echo "imnotcrafty: testing"
@@ -63,19 +77,23 @@ format_part_number() {
     echo "$1" | grep -q '[0-9]$' && echo -n p
     echo "$2"
 }
+# ^ ts is the correct partition namer (mmcblk0->mmcblk0p3, nvme0n1->nvme0n1p3,
+#   sda->sda3). all the old *"mmcblk" if/else blocks were backwards/half broken
+#   so everything uses format_part_number now. blame sdap3 on the old one
 
 runpayload() {
 	payload="$1"
     clear
 	$payload
-	if [[ "$?" == "0" ]]; then
-	 colorecho "$green" "TASK COMPLETED SUCCESSFULLY"
+	rc=$? #(fixed) ts was checked 3 times after it got clobbered by the [[ ]] itself
+	if [[ "$rc" == "0" ]]; then
+	 colorecho "$boldgreen" "TASK COMPLETED SUCCESSFULLY"
 	 read -p "press enter to continue >  "
-	elif [[ "$?" == "1" ]]; then
+	elif [[ "$rc" == "1" ]]; then
 	 colorecho "$red" "TASK FAILED"
 	 read -p "press enter to continue >  "
 	else
-	 colorecho "$blue" echo "TASK COMPLETED WITH EXIT CODE $?"
+	 colorecho "$blue" "TASK COMPLETED WITH EXIT CODE $rc" #(fixed) stray echo arg printed the word "echo" here before lol
 	 read -p "press enter to continue >  "
 	fi  
 }
@@ -98,12 +116,11 @@ get_largest_blockdev() {
 
 mountroota() {
     crosdev=$(get_largest_blockdev)
-    if [[ "$crosdev" == *"mmcblk" ]]; then
-         p="${crosdev}"
-    else
-         p="${crosdev}p"
-    fi	
-	mount -o ro ${p}3 /mnt/roota
+    if [[ "$crosdev" == "" ]]; then
+	 colorecho "$yellow" "no chrome os device found" #(added) ts was missing the empty check here
+	 return 1
+	fi
+	mount -o ro $(format_part_number "$crosdev" 3) /mnt/roota
 }
 
 quicksilver() {
@@ -111,7 +128,7 @@ quicksilver() {
   read -p "continue? [Y/n]  " continue
   case "$continue" in
   [yY]) : ;;
-  *) sleep 0 ;; #do nothing code
+  *) colorecho "$yellow" "ABORT"; return 1 ;; #(fixed) before ts fell through and did the vpd write anyway lol
   esac
   vpd -i RW_VPD -s re_enrollment_key="$(hexdump -e '1/1 "%02x"' -v -n 32 /dev/urandom)"
   read -p "reboot or no [Y/n]  " reboot
@@ -120,8 +137,21 @@ quicksilver() {
   *) ;;
   esac
 }
-testpayload() {
-  colorecho "$blue" "nothing"
+deviceinfo() { #(ts used to be testpayload which did nothing. t is for ts.. testing)
+  crosdev=$(get_largest_blockdev)
+  if [[ "$crosdev" == "" ]]; then
+    colorecho "$yellow" "no chrome os blockdev found"
+  else
+    echo -e "${purple}detected cros device: ${reset}${crosdev}"
+  fi
+  if [ -f /etc/lsb-release ]; then
+    grep -E 'CHROMEOS_(RELEASE|VERSION)|DEVBOARD' /etc/lsb-release 2>/dev/null | sed 's/^/  lsb: /' || :
+  fi
+  serial=$(vpd -g serial_number 2>/dev/null)
+  [[ -n "$serial" ]] && echo "  serial: $serial"
+  fwtype=$(crossystem mainfw_type 2>/dev/null)
+  [[ -n "$fwtype" ]] && echo "  mainfw: $fwtype"
+  return 0
 }
 touchdevmode() {
 	crosdev=$(get_largest_blockdev)
@@ -136,14 +166,9 @@ touchdevmode() {
 	[yY]) sleep 0 ;;
 	*) echo "ABORT" && return 1 ;;
 	esac
-	if [[ "$crosdev" == *"mmcblk" ]]; then
-	  p="${crosdev}"
-	else
-	  p="${crosdev}p"
-	fi	
-	mount "${p}1" /mnt
+	mount $(format_part_number "$crosdev" 1) /mnt
 	touch /mnt/.developer_mode
-	umount "${p}1"
+	umount $(format_part_number "$crosdev" 1)
 	echo "finished"
 }
 daub() {
@@ -152,13 +177,8 @@ daub() {
       colorecho "$yellow" "no chrome os dev device found"
       return 1
     fi
-	if [[ "$crosdev" == *"mmcblk" ]]; then
-	  p="${crosdev}"
-	else
-       p="${crosdev}p"
-	fi	
     colorecho "$purple" "This script DISABLES updates on chrome os by deleting the update partitions!"
-    colorecho "$purple" "detected crosdev $drive"
+    colorecho "$purple" "detected crosdev $crosdev" #(fixed) ts said $drive but there aint no $drive in daub lol
 	read -p "continue? [Y/n]  " daub
 	case "$daub" in
 	[yY]) : ;;
@@ -174,7 +194,7 @@ EOF
     colorecho "$purple" "want to wipe stateful to prevent loops?"
     read -p "wipe stateful? [Y/n]  " wipestateful
     case "$wipestateful" in
-      [yY]) mkfs.ext4 "${p}1" ;;
+      [yY]) mkfs.ext4 $(format_part_number "$crosdev" 1) ;;
       *) echo "alr" ;;
     esac
 }
@@ -184,18 +204,13 @@ statewipe() {
       colorecho "$yellow" "no chrome os dev device found"
       return 1
     fi
-	if [[ "$crosdev" == *"mmcblk" ]]; then
-	 p="${crosdev}"
-	else
-	 p="${crosdev}p"
-	fi	
 	colorecho "$purple" "detected cros device $crosdev"
     read -p "this will wipe stateful are you sure about this? [Y/n] " statewipe
     case "$statewipe" in
     [yY]) : ;;
     *) echo "ABORT" && return 1;
     esac
-    mkfs.ext4 -F -b 4096 -L H-STATE "${p}1"
+    mkfs.ext4 -F -b 4096 -L H-STATE $(format_part_number "$crosdev" 1)
     colorecho "$green" "done!"
 }
 usbandaltfw() {
@@ -234,7 +249,7 @@ serialnumber() {
 }
 setgbb() {
 	colorecho "$purple" "make sure you run disable wp payload first if wp isnt disabled :D"
-	colorecho "$purple" "reccomended gbb flags a0b1"
+	colorecho "$purple" "recommended gbb flags a0b1"
 	read -p "enter gbb flags 0x" flags
 	/usr/share/vboot/bin/set_gbb_flags.sh 0x${flags}
 }
@@ -258,17 +273,16 @@ disablewp() {
 xpivot_root() {
   colorecho "$purple" "INFO: ts is being deleted for shimboot utils in v1"
   read -p "enter partition to pivot" partition
+  mkdir -p /newroot #(fixed) ts used to mount first and THEN mkdir. thats not how any of ts works lol
   mount $partition /newroot
-  mkdir /newroot
   echo "i aint checking if ts partition is encrypted until v1 bro"
   #bind mount /dev/console to show systemd boot msgs
   # all according to shimboots plant... get it... deltarune refrence... no? ok
   if [ -f "/bin/frecon-lite" ]; then 
     rm -f /dev/console
     touch /dev/console #this has to be a regular file otherwise the system crashes afterwards
-    mount -o bind "$TTY1" /dev/console
+    mount -o bind "${TTY1:-/dev/tty1}" /dev/console #(fixed) TTY1 was never set anywhere so ts mounted ""
   fi
-  mount
   local base_mounts="/sys /proc /dev"
   for mnt in $base_mounts; do
     # $mnt is a full path (leading '/'), so no '/' joiner
@@ -287,10 +301,13 @@ shimboot() {
   echo "shimboot utils wont exist until v1 is released"
 }
 chromekiller() {
-  printf "$red"
+  printf "$boldred" #(upgraded) ts deserves a proper warning box if it kills your chromebook tbh
+  echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
   echo "THIS WILL KILL YOUR CHROMEBOOK MAKING IT PERMANENTLY UNUSABLE"
   echo "THIS WILL KILL YOUR CHROMEBOOK MAKING IT PERMANENTLY UNUSABLE"
   echo "THIS WILL KILL YOUR CHROMEBOOK MAKING IT PERMANENTLY UNUSABLE"
+  echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+  printf "$reset"
   read -p "type PROCEED in all caps to continue"  proceed
   if [[ "$proceed" != "PROCEED" ]]; then
     echo "cancelled, good choice"
@@ -469,46 +486,83 @@ resetkernver() {
 	  echo "Kernel rollback version has successfully been reset to factory defaults"
 	else
 	  log_error "An error occured..."
-	  echo 1
+	  return 1 #(fixed) ts used to "echo 1" here so runpayload thought the payload SUCCEEDED lol
 	fi
 }
 wploop() {
+	#(fixed) ts is an actual loop now (idea from john re-enroller).
+	#old one gave up on the first fail which defeats the whole point of a wp LOOP
 	while true; do
-	if flashrom --wp-disable; then
-	  colorecho "$green" "SUCCESS! wp is disabled :D"
-	  return 0
-	else
-	  colorecho "$red" "WP was NOT disabled :("
-	  return 1
-	fi
+		if flashrom --wp-disable; then
+			colorecho "$green" "SUCCESS! wp is disabled :D"
+			return 0
+		else
+			colorecho "$red" "WP was NOT disabled :( retrying in 2s... (ctrl-c to give up)"
+			sleep 2
+		fi
 	done
 }
+banner() {
+cat <<'SHXMMER_LOGO'
+___ _  ___  ____  __ __  __ _______ 
+/ __| || \ \/ /  \/  |  \/  |__ / _ \
+\__ \ __ |>  <| |\/| | |\/| ||_ \   /
+|___/_||_/_/\_\_|  |_|_|  |_|___/_|_\
+SHXMMER_LOGO
+}
+group() {
+	# group <name>   prints " --[ name ]-----------" section headers
+	local pad=$(( 59 - ${#1} ))
+	echo ""
+	printf " $boldpurple--[ "
+	printf "%s" "$1"
+	printf "$boldpurple ]$dim"
+	while [ "$pad" -gt 0 ]; do printf '%b' '-'; pad=$(( pad - 1 )); done
+	printf "$reset\n"
+}
+entry() {
+	# entry <key> <name> <desc> [color]
+	local col="${4:-$blue}"
+	printf "   $col[%s]$reset %-16s" "$1" "$2"
+	if [[ -n "${3// /}" ]]; then printf "$dim%s$reset\n" "$3"; else echo ""; fi
+}
 menu() {
-  printf "$purple"
-  echo "X19fIF8gIF9fXyAgX19fXyAgX18gX18gIF9fIF9fX19fX18gCi8gX198IHx8IFwgXC8gLyAgXC8gIHwgIFwvICB8X18gLyBfIFwKXF9fIFwgX18gfD4gIDx8IHxcL3wgfCB8XC98IHx8XyBcICAgLwp8X19fL198fF8vXy9cX1xffCAgfF98X3wgIHxffF9fXy9ffF9c"  | base64 -d
+  printf "$boldpurple"
+  banner
   printf "$reset"
-  echo ""
-  echo ""
+
   colorecho "$boldgreen" "< [ RUNNING V0.97 ] >"
   colorecho "$boldred" "BETA VERSION: REPORT ANY ISSUES YOU SEE TO vpd (sudoh) on CADMIUM LABS"
+
+  group "unenroll"
+  	entry 1 quicksilver     "unenroll (< v143)"
+
+  group "firmware / wp"
+  	entry 7 "set gbb flags" "(a0b1 recommended. disable wp first!)"
+  	entry 8 "disable wp"    "flashrom --wp-disable"
+  	entry e "wp loop"       "keep retrying until it works (ctrl-c to give up)"
+  	entry d "reset kernver" "tpm kernel rollback version"
+
+  group "partitions / boot"
+  	entry 9 daub            "kill updates (deletes update partitions!!)"
+  	entry a "wipe stateful" "mkfs H-STATE"
+  	entry 5 "skip dev wait" "no more 5 minute developer mode wait"
+  	entry 6 usbandaltfw     "usb + legacy + altfw boot flags"
+  	entry s "serial number" "change serial (original gets backed up)"
+  	entry 2 pivot_root     "EXPERIMENTAL: v1 stuff"
+  	entry 3 shimboot       "UNRELEASED: alpine utils"
+
+  group "misc"
+  	entry 4 credits        "the real ones"
+  	entry b bash           "drop to a shell"
+  	entry t "device info"  "debug info (ts was testpayload)"
+  	entry r reboot         "5 second countdown then reboots"
+  	entry C chromekiller   "flashrom -E. kills the chromebook FOREVER." "$boldred"
+
   echo ""
-  colorecho "$blue" "(1) quicksilver"
-  colorecho "$blue" "(2) pivot_root"
-  colorecho "$blue" "(3) UNRELEASED: shimboot alpine utils"
-  colorecho "$blue" "(4) credits"
-  colorecho "$blue" "(5) skip 5 minute dev mode wait"
-  colorecho "$blue" "(6) enable usbandaltfw"
-  colorecho "$blue" "(7) set gbb flags"
-  colorecho "$blue" "(8) disable wp"
-  colorecho "$blue"  "(9) daub"
-  colorecho "$blue"  "(a) Wipe stateful"
-  colorecho "$blue" "(b) bash"
-  colorecho "$blue" "(s) change serial number"
-  colorecho "$blue" "(upper case C) chromekiller"
-  colorecho "$blue" "(d) reset kernver"
-  colorecho "$blue" "(e) wp disable loop"
-  colorecho "$blue" "(r) reboot"
-  read -p ">  " select
+  printf "$boldgreen"
+  read -p " shxmm3r > " select
+  printf "$reset"
   case "$select" in
   [1])  runpayload quicksilver ;;
   [2])  runpayload xpivot_root ;;
@@ -525,14 +579,16 @@ menu() {
   [dD])  runpayload resetkernver ;;
   [eE])  runpayload wploop ;;
   [rR])  runpayload reboot2 ;;
-  [tT])  runpayload testpayload ;;
+  [tT])  runpayload deviceinfo ;;
   [sS])  runpayload serialnumber ;;
-  *)  read -p "invalid option  " ;;
+  *)  colorecho "$boldred" "invalid option '$select'"
+      read -p "press enter to continue >  "
+      ;;
   esac
 }
 clear
 while true;
 do
-menu
-clear
+  menu
+  clear
 done
